@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.threedinozgames.surrealknowledgeclub",
+      "sha256_cert_fingerprints": [
+        "5C:E6:A5:E1:61:43:31:43:B3:F9:A4:4C:EB:DA:0D:D0:72:BD:59:7D:9E:67:0C:65:97:6D:7A:59:37:4C:5B:6B",
+        "B5:1D:43:73:2E:65:53:CB:E2:24:D2:68:7C:C9:BD:BA:2F:F8:EF:FC:36:D5:98:CA:CC:D8:33:7F:82:DB:7E:40"
+      ]
+    }
+  }
+]

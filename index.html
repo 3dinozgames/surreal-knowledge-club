@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surreal Knowledge Club</title>
+<meta name="description" content="Surreal Knowledge Club'da benimle oyna!">
+<!-- Link previews (WhatsApp, Messages) -->
+<meta property="og:title" content="Surreal Knowledge Club">
+<meta property="og:description" content="Benimle oyna! · Play with me!">
+<meta property="og:image" content="https://3dinozgames.github.io/surreal-knowledge-club/icon.jpg">
+<meta name="theme-color" content="#0b1033">
+<style>
+  :root { --navy:#0b1033; --navy2:#151b4d; --gold:#d9b25a; --goldL:#f6e3a8; --ivory:#f4ecda; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, #26306e 0%, var(--navy) 60%, #05071c 100%) fixed;
+    color: var(--ivory); font-family: Georgia, "Times New Roman", serif;
+    display:flex; align-items:center; justify-content:center; padding:24px 16px;
+  }
+  .card {
+    width:100%; max-width:420px; text-align:center; padding:28px 22px 24px;
+    background: rgba(11,16,51,.82); border:1.5px solid var(--gold); border-radius:28px;
+    box-shadow: 0 0 40px rgba(217,178,90,.25);
+  }
+  .icon { width:104px; height:104px; border-radius:24px; box-shadow:0 0 22px rgba(217,178,90,.55); }
+  h1 { margin:16px 0 4px; font-size:26px; letter-spacing:1px; color:var(--goldL); }
+  .sub { margin:0 0 22px; font-size:17px; }
+  .btn {
+    display:block; width:100%; padding:16px 18px; margin:10px 0; border-radius:999px;
+    font: 700 17px/1.2 Georgia, serif; letter-spacing:1.5px; text-decoration:none; text-transform:uppercase;
+  }
+  .primary { background:linear-gradient(180deg,#f6e3a8,#d9b25a 55%,#b8862f); color:var(--navy); }
+  .secondary { border:1.4px solid var(--gold); color:var(--goldL); }
+  .code { margin-top:18px; font-size:14px; opacity:.85; }
+  .code b { display:block; font-size:30px; letter-spacing:8px; color:var(--goldL); margin-top:4px; }
+  .note { margin-top:16px; font-size:13px; opacity:.7; line-height:1.45; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="icon" src="icon.jpg" alt="">
+  <h1>Surreal Knowledge Club</h1>
+  <p class="sub" id="sub"></p>
+
+  <a class="btn primary" id="open" href="#"></a>
+  <a class="btn secondary" id="store" href="#"></a>
+
+  <div class="code hidden" id="codeBox"><span id="codeLabel"></span><b id="code"></b></div>
+  <p class="note" id="note"></p>
+</main>
+<script>
+  // ---------------------------------------------------------------
+  // App Store numeric ID (App Store Connect › App Information › Apple ID, e.g. 6741234567).
+  // Leave empty until the game is live: the button then searches the App Store.
+  var APP_STORE_ID = "6830348397";
+  var PLAY_PACKAGE = "com.threedinozgames.surrealknowledgeclub";
+  // ---------------------------------------------------------------
+
+  var q = new URLSearchParams(location.search);
+  function clean(v, n) { return (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, n); }
+  var room = clean(q.get("r"), 6), friend = clean(q.get("f"), 8);
+
+  var tr = (navigator.language || "tr").toLowerCase().indexOf("tr") === 0;
+  var T = tr ? {
+    subRoom: "Seni odama bekliyorum. Hadi oynayalım!",
+    subFriend: "Beni arkadaş olarak ekle, birlikte oynayalım!",
+    sub: "Gerçeküstü bilgi yarışması",
+    open: "Oyunu aç", store: "App Store'dan indir", play: "Google Play'den indir",
+    code: "Oda kodu",
+    note: "Oyun yüklü değilse önce indir, sonra bu bağlantıya tekrar dokun. Bağlantı açılmazsa oyunda Oyun Kur › “Kodla katıl” ile yukarıdaki kodu yaz."
+  } : {
+    subRoom: "I'm waiting for you in my room. Let's play!",
+    subFriend: "Add me as a friend and let's play together!",
+    sub: "A surreal trivia night",
+    open: "Open the game", store: "Download on the App Store", play: "Get it on Google Play",
+    code: "Room code",
+    note: "If the game isn't installed, download it first, then tap this link again. If the link doesn't open, go to Create Game › “Join with code” in the game and type the code above."
+  };
+
+  var params = [];
+  if (room) params.push("r=" + room);
+  if (friend) params.push("f=" + friend);
+  var appLink = "weirduniverse://join" + (params.length ? "?" + params.join("&") : "");
+  var isAndroid = /android/i.test(navigator.userAgent);
+  var playLink = "https://play.google.com/store/apps/details?id=" + PLAY_PACKAGE;
+  var storeLink = isAndroid ? playLink : (APP_STORE_ID
+    ? "https://apps.apple.com/app/id" + APP_STORE_ID
+    : "https://apps.apple.com/search?term=" + encodeURIComponent("Surreal Knowledge Club"));
+  if (isAndroid) {
+    // Android: open the app if installed, otherwise fall back to Google Play.
+    appLink = "intent://join" + (params.length ? "?" + params.join("&") : "") +
+      "#Intent;scheme=weirduniverse;package=" + PLAY_PACKAGE +
+      ";S.browser_fallback_url=" + encodeURIComponent(playLink) + ";end";
+  }
+
+  document.getElementById("sub").textContent = room ? T.subRoom : (friend ? T.subFriend : T.sub);
+  var openBtn = document.getElementById("open");
+  openBtn.textContent = T.open;
+  openBtn.href = appLink;
+  if (!room && !friend) openBtn.classList.add("hidden");
+  var storeBtn = document.getElementById("store");
+  storeBtn.textContent = isAndroid ? T.play : T.store;
+  storeBtn.href = storeLink;
+  if (room) {
+    document.getElementById("codeBox").classList.remove("hidden");
+    document.getElementById("codeLabel").textContent = T.code;
+    document.getElementById("code").textContent = room;
+  }
+  document.getElementById("note").textContent = T.note;
+</script>
+</body>
+</html>

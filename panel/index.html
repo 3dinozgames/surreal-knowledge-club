@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Surreal Knowledge Club · Panel</title>
+<style>
+:root{--bg:#0d1430;--card:#16204a;--card2:#1d2a5c;--line:#2b3a78;--gold:#e7c26a;--gold2:#f6dfa0;--ivory:#f3ecd8;--mute:#9aa6d6;--green:#4cd39b;--red:#ff6b6b;--blue:#6aa8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ivory);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1129ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;color:var(--gold);letter-spacing:.5px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.btn{background:var(--card2);color:var(--ivory);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--gold);color:#1a1630;border-color:var(--gold);font-weight:600}
+.btn.gold{background:var(--gold);color:#1a1630;border-color:var(--gold);font-weight:600}
+.btn.red{background:#5a1f2c;border-color:#8a2e40}
+.btn.sm{padding:4px 8px;font-size:12px}
+.spacer{flex:1}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi .v{font-size:26px;font-weight:700;color:var(--gold2)}
+.kpi .l{color:var(--mute);font-size:12px}
+.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--green)}.down{color:var(--red)}
+h2{font-size:15px;margin:22px 0 10px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+svg text{fill:var(--mute);font-size:10px}
+.bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold),#c9973c)}
+.feed div{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.feed time{color:var(--mute);margin-right:8px;font-variant-numeric:tabular-nums}
+input,select,textarea{background:#0f1838;color:var(--ivory);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit}
+textarea{width:100%;min-height:70px}
+label{color:var(--mute);font-size:12px;display:block;margin:8px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{margin-top:8px;font-size:13px}
+.err{color:var(--red)}.ok{color:var(--green)}
+.login{max-width:380px;margin:12vh auto}
+.muted{color:var(--mute)}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;background:var(--card2);font-size:11px;color:var(--mute)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Surreal Knowledge Club · Panel</h1>
+  <nav id="tabs" class="hidden">
+    <button data-tab="live" aria-pressed="true">Canlı</button>
+    <button data-tab="rep">Raporlar</button>
+    <button data-tab="rev">Gelir</button>
+    <button data-tab="adm">Admin</button>
+  </nav>
+  <span class="spacer"></span>
+  <span id="stamp" class="muted"></span>
+  <button id="logout" class="btn sm hidden">Çıkış</button>
+</header>
+<main>
+  <section id="login" class="login card">
+    <h2 style="margin-top:0">Panel girişi</h2>
+    <label for="pk">Panel şifresi</label>
+    <input id="pk" type="password" style="width:100%" autocomplete="current-password">
+    <div class="row" style="margin-top:12px"><button id="go" class="btn gold">Giriş</button></div>
+    <div id="loginMsg" class="msg err"></div>
+  </section>
+
+  <section id="live" class="hidden">
+    <div class="grid" id="liveKpi"></div>
+    <div class="two">
+      <div><h2>Saatlere göre maç (bugün / dün)</h2><div class="card" id="hourly"></div></div>
+      <div><h2>Son olaylar (3 saat)</h2><div class="card feed" id="feed" style="max-height:330px;overflow:auto"></div></div>
+    </div>
+    <div class="two">
+      <div><h2>Bugün ülkeler</h2><div class="card" id="liveCc"></div></div>
+      <div><h2>Platformlar</h2><div class="card" id="livePf"></div></div>
+    </div>
+  </section>
+
+  <section id="rep" class="hidden">
+    <div class="row">
+      <label style="margin:0">Tarih</label>
+      <input id="from" type="date"><span class="muted">–</span><input id="to" type="date">
+      <button class="btn sm" data-days="7">7 gün</button><button class="btn sm" data-days="30">30 gün</button><button class="btn sm" data-days="90">90 gün</button>
+      <button id="repGo" class="btn gold sm">Göster</button>
+    </div>
+    <div class="grid" id="repKpi" style="margin-top:12px"></div>
+    <div class="two">
+      <div><h2>Günlük oyuncu ve kurulum</h2><div class="card" id="chDau"></div></div>
+      <div><h2>Günlük maç ve oturum</h2><div class="card" id="chMatch"></div></div>
+    </div>
+    <h2>Retention (geri dönme oranı)</h2><div class="card" id="cohorts"></div>
+    <div class="two">
+      <div><h2>Oyuncu hunisi</h2><div class="card" id="funnel"></div></div>
+      <div><h2>Maç modları</h2><div class="card" id="modes"></div>
+           <h2>Zorluğa göre kazanma</h2><div class="card" id="diff"></div></div>
+    </div>
+    <div class="two">
+      <div><h2>Ülkeler</h2><div class="card" id="repCc"></div></div>
+      <div><h2>Diller</h2><div class="card" id="langs"></div></div>
+    </div>
+    <div class="two">
+      <div><h2>Sürümler (son 7 gün)</h2><div class="card" id="vers"></div></div>
+      <div><h2>Platform</h2><div class="card" id="repPf"></div></div>
+    </div>
+    <h2>Başarı sayısı dağılımı</h2><div class="card" id="ach"></div>
+  </section>
+
+  <section id="rev" class="hidden">
+    <div class="grid" id="revKpi"></div>
+    <div class="two">
+      <div><h2>Ürünlere göre</h2><div class="card" id="byProd"></div></div>
+      <div><h2>Son satın almalar</h2><div class="card" id="recent"></div></div>
+    </div>
+    <p class="muted">Yalnızca gerçek (production) satın almalar sayılır; iadeler düşülür. Tutarlar RevenueCat'in USD karşılığıdır.</p>
+  </section>
+
+  <section id="adm" class="hidden">
+    <div id="admLogin" class="card" style="max-width:420px">
+      <h2 style="margin-top:0">Admin girişi</h2>
+      <label for="ak">Admin şifresi (panel şifresinden ayrı)</label>
+      <input id="ak" type="password" style="width:100%" autocomplete="off">
+      <div class="row" style="margin-top:10px"><button id="akGo" class="btn gold">Giriş</button></div>
+      <div id="akMsg" class="msg err"></div>
+    </div>
+    <div id="admBody" class="hidden">
+      <h2>Oyuncu bul</h2>
+      <div class="card">
+        <div class="row"><input id="q" placeholder="İsim, 8 haneli oyuncu kodu ya da hesap kimliği" style="flex:1;min-width:220px"><button id="qGo" class="btn gold">Ara</button></div>
+        <div id="found" style="margin-top:10px"></div>
+      </div>
+      <div class="two">
+        <div>
+          <h2>Bilet hediye et</h2>
+          <div class="card">
+            <label>Oyuncu (isim / kod / kimlik)</label><input id="gT" style="width:100%">
+            <label>Bilet sayısı (1–100)</label><input id="gN" type="number" min="1" max="100" value="5">
+            <label>Not (isteğe bağlı, sadece geçmişte görünür)</label><input id="gNote" style="width:100%">
+            <div class="row" style="margin-top:10px"><button id="gGo" class="btn gold">Gönder</button></div>
+            <div id="gMsg" class="msg"></div>
+            <p class="muted">Oyuncu oyunu açınca "3Dinoz sana bilet hediye etti" olarak görür.</p>
+          </div>
+        </div>
+        <div>
+          <h2>Ekrana mesaj / uyarı</h2>
+          <div class="card">
+            <label>Oyuncu (* = herkes, sadece mesaj)</label><input id="mT" style="width:100%">
+            <label>Tür</label><select id="mK"><option value="msg">Mesaj</option><option value="warn">Uyarı</option></select>
+            <label>Metin (en fazla 400 karakter)</label><textarea id="mB" maxlength="400"></textarea>
+            <div class="row" style="margin-top:10px"><button id="mGo" class="btn gold">Gönder</button></div>
+            <div id="mMsg" class="msg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="two">
+        <div>
+          <h2>Ülkeye toplu mesaj / bilet</h2>
+          <div class="card">
+            <label>Ülke</label><select id="bCc"></select>
+            <label>İşlem</label><select id="bK"><option value="msg">Mesaj</option><option value="gift">Bilet</option></select>
+            <label>Mesaj</label><textarea id="bB" maxlength="400"></textarea>
+            <label>Bilet sayısı (1–20)</label><input id="bN" type="number" min="1" max="20" value="1">
+            <div class="row" style="margin-top:10px"><button id="bGo" class="btn gold">Gönder</button></div>
+            <div id="bMsg" class="msg"></div>
+          </div>
+        </div>
+        <div>
+          <h2>Oyuncuyu banla</h2>
+          <div class="card">
+            <label>Oyuncu (isim / kod / kimlik)</label><input id="banT" style="width:100%">
+            <label>Neden</label><input id="banR" style="width:100%">
+            <div class="row" style="margin-top:10px"><button id="banGo" class="btn red">Banla</button></div>
+            <div id="banMsg" class="msg"></div>
+            <p class="muted">Banlanan oyuncunun oturumu kapanır, tekrar giriş yapamaz ve sıralamadan çıkar.</p>
+          </div>
+        </div>
+      </div>
+      <h2>Banlı oyuncular</h2><div class="card" id="bans"></div>
+      <h2>Yasaklı isimler</h2>
+      <div class="card">
+        <div class="row"><input id="nW" placeholder="kelime (en az 3 harf)"><label class="row" style="margin:0;color:var(--ivory)"><input id="nE" type="checkbox"> tam eşleşme</label><button id="nGo" class="btn gold sm">Ekle</button></div>
+        <div id="nMsg" class="msg"></div>
+        <div id="names" style="margin-top:8px"></div>
+      </div>
+      <h2>Geçmiş</h2><div class="card" id="hist" style="max-height:420px;overflow:auto"></div>
+    </div>
+  </section>
+</main>
+<script>
+const SB_URL='https://hwdpiptutpmwfkcggwqa.supabase.co', SB_KEY='sb_publishable_8rcaYKWqR_61d4FQCfFP1w_4hEADY_Z';
+const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+let KEY='', AKEY='', liveTimer=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('tr-TR');
+const usd=n=>'$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):'🏳️';
+const tm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const dt=t=>new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const MODES={quick:'Hızlı maç (botlar)',online:'Online maç',room:'Oda maçı','?':'?'};
+const DIFF=['Kolay','Orta','Zor'];
+const PF={ios:'iOS',android:'Android','?':'Bilinmiyor'};
+const FUN={install:'Kurulum',tut_done:'Eğitimi bitirdi',match1:'İlk maç',match5:'5+ maç',signin:'Giriş yaptı',online:'Online/oda maçı',gift:'Bilet hediye etti',iap:'Satın aldı'};
+const PROD=p=>({skc_starter:'Başlangıç Paketi',skc_tickets_5:'5 Bilet',skc_tickets_10:'10 Bilet',skc_tickets_20:'20 Bilet',skc_week_pass:'7 Gün Sınırsız'}[String(p).split(':')[0]]||String(p).replace('skc_char_','Karakter: '));
+
+async function rpc(fn,b){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(b||{})});
+  let j=null; try{j=await r.json()}catch(e){}
+  if(!r.ok){throw new Error((j&&(j.message||j.hint))||('HTTP '+r.status))}
+  return j;
+}
+
+function kpi(l,v,d){return `<div class="card kpi"><div class="l">${esc(l)}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`}
+function vs(now,y){if(y==null)return'';const diff=now-y;return `<span class="${diff>=0?'up':'down'}">${diff>=0?'▲':'▼'} ${fmt(Math.abs(diff))}</span> <span class="muted">dün bu saate göre</span>`}
+function bars(rows,lk,vk,lbl){const max=Math.max(1,...rows.map(r=>r[vk]||0));return rows.length?`<table>${rows.map(r=>`<tr><td style="width:42%">${lbl?lbl(r[lk]):esc(r[lk])}</td><td><div class="bar" style="width:${Math.max(2,100*(r[vk]||0)/max)}%"></div></td><td class="n" style="width:60px">${fmt(r[vk])}</td></tr>`).join('')}</table>`:'<span class="muted">Veri yok</span>'}
+function lineChart(rows,series){
+  if(!rows.length)return'<span class="muted">Veri yok</span>';
+  const W=560,Hh=190,L=34,B=22,T=10,R=8;const max=Math.max(1,...rows.flatMap(r=>series.map(s=>r[s.k]||0)));
+  const x=i=>L+(rows.length<2?0:i*(W-L-R)/(rows.length-1)), y=v=>T+(Hh-T-B)*(1-v/max);
+  let g=`<svg viewBox="0 0 ${W} ${Hh}" width="100%">`;
+  for(let i=0;i<=4;i++){const v=Math.round(max*i/4);g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2b3a78" stroke-width=".6"/><text x="2" y="${y(v)+3}">${v}</text>`}
+  series.forEach(s=>{g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2" points="${rows.map((r,i)=>x(i).toFixed(1)+','+y(r[s.k]||0).toFixed(1)).join(' ')}"/>`});
+  const step=Math.max(1,Math.ceil(rows.length/8));rows.forEach((r,i)=>{if(i%step===0)g+=`<text x="${x(i)-12}" y="${Hh-6}">${String(r.day).slice(5)}</text>`});
+  g+='</svg>';return g+`<div class="row">${series.map(s=>`<span class="tag" style="color:${s.c}">● ${s.l}</span>`).join('')}</div>`;
+}
+function pfList(o){const e=Object.entries(o||{});return e.length?e.map(([k,v])=>`<span class="tag">${PF[k]||esc(k)}: ${fmt(v)}</span>`).join(' '):'<span class="muted">–</span>'}
+
+// ---------- Canlı ----------
+async function loadLive(){
+  try{
+    const [d,o]=await Promise.all([rpc('analytics_live',{p_key:KEY}),rpc('analytics_opens',{p_key:KEY})]);
+    $('#stamp').textContent='Güncellendi '+tm(d.at);
+    $('#liveKpi').innerHTML=
+      kpi('Şu an oyunda',fmt(d.online),`${fmt(d.in_match)} kişi maçta`)+
+      kpi('Bugün oynayan',fmt(d.dau),vs(d.dau,d.dau_y_now))+
+      kpi('Yeni kurulum',fmt(d.new),vs(d.new,d.new_y_now))+
+      kpi('Bugün maç',fmt(d.matches),vs(d.matches,d.matches_y_now))+
+      kpi('Online/oda maçı',fmt(d.online_matches),'')+
+      kpi('Açılış',fmt(o.opens),vs(o.opens,o.opens_y_now))+
+      kpi('Ort. oyun süresi',d.play_n?Math.round(d.play_sec/d.play_n/60)+' dk':'–',`${fmt(d.play_n)} oturum kapandı`)+
+      kpi('Toplam cihaz',fmt(d.total),`${fmt(d.signed)} giriş yapmış · ${fmt(d.players)} oyuncu ID`)+
+      kpi('D1 (dün gelenler)',pct(d.d1_now.back,d.d1_now.size),`${fmt(d.d1_now.back)}/${fmt(d.d1_now.size)} bugün döndü`)+
+      kpi('D1 · son 7 gün',pct(d.d1_7.back,d.d1_7.size),'')+
+      kpi('D7 · son 7 gün',pct(d.d7_7.back,d.d7_7.size),'');
+    const h=d.hourly||[];const max=Math.max(1,...h.map(x=>Math.max(x.m,x.my)));const W=560,Hh=170,bw=(W-30)/24;
+    let g=`<svg viewBox="0 0 ${W} ${Hh}" width="100%">`;
+    h.forEach((x,i)=>{const X=24+i*bw;const yy=v=>10+(Hh-32)*(1-v/max);
+      g+=`<rect x="${X+bw*.08}" y="${yy(x.my)}" width="${bw*.4}" height="${Hh-22-yy(x.my)}" rx="2" fill="#3a4a8c"><title>${i}:00 · dün ${x.my}</title></rect>`;
+      g+=`<rect x="${X+bw*.5}" y="${yy(x.m)}" width="${bw*.4}" height="${Hh-22-yy(x.m)}" rx="2" fill="#e7c26a"><title>${i}:00 · bugün ${x.m}</title></rect>`;
+      if(i%3===0)g+=`<text x="${X}" y="${Hh-6}">${i}</text>`});
+    $('#hourly').innerHTML=g+'</svg><div class="row"><span class="tag" style="color:#e7c26a">● bugün</span><span class="tag">● dün</span></div>';
+    const lbl=f=>({new:'🆕 yeni oyuncu',tut_done:'🎓 eğitimi bitirdi',iap:'💰 satın aldı: '+esc(PROD(f.p)),gift:'🎁 bilet hediye etti',
+                   match:(f.w==='true'?'🏆 kazandı · ':'🎯 oynadı · ')+(MODES[f.m]||esc(f.m))+(f.s?' · '+fmt(f.s)+' puan':'')}[f.k]||esc(f.k));
+    $('#feed').innerHTML=(d.feed||[]).map(f=>`<div><time>${tm(f.at)}</time>${flag(f.cc)} <b>${esc(f.n||'Misafir')}</b> ${lbl(f)} <span class="tag">${PF[f.pf]||''}</span></div>`).join('')||'<span class="muted">Son 3 saatte olay yok</span>';
+    $('#liveCc').innerHTML=bars(d.countries||[],'cc','n',cc=>flag(cc)+' '+esc(cc));
+    const p=d.platforms||{};
+    $('#livePf').innerHTML=`<p>Toplam: ${pfList(p.total)}</p><p>Bugün: ${pfList(p.today)}</p><p>Şu an: ${pfList(p.online)}</p>`;
+  }catch(e){if(String(e.message).includes('bad_key'))return logout('Panel şifresi hatalı');$('#stamp').textContent='Bağlanılamadı: '+e.message}
+}
+
+// ---------- Raporlar ----------
+function setDays(n){const t=new Date();const f=new Date(t-((n-1)*864e5));$('#to').value=t.toISOString().slice(0,10);$('#from').value=f.toISOString().slice(0,10)}
+async function loadRep(){
+  try{
+    const b={p_key:KEY,p_from:$('#from').value||null,p_to:$('#to').value||null};
+    const [d,pf]=await Promise.all([rpc('analytics_range',b),rpc('analytics_platforms',b)]);
+    const t=d.totals;
+    $('#repKpi').innerHTML=kpi('Aktif oyuncu (dönem)',fmt(t.active_period),`${d.days} gün`)+kpi('Kurulum (dönem)',fmt(t.installs_period),'')+
+      kpi('Maç (dönem)',fmt(t.matches_period),`${fmt(t.players_period)} kişi maç oynadı`)+kpi('Oturum (dönem)',fmt(t.sessions_period),'')+
+      kpi('DAU / WAU / MAU',`${fmt(t.dau)}`,`${fmt(t.wau)} / ${fmt(t.mau)}`)+kpi('Toplam cihaz',fmt(t.installs),`${fmt(t.signed)} giriş yapmış`);
+    $('#chDau').innerHTML=lineChart(d.daily,[{k:'dau',l:'Aktif',c:'#e7c26a'},{k:'installs',l:'Kurulum',c:'#6aa8ff'}]);
+    $('#chMatch').innerHTML=lineChart(d.daily,[{k:'matches',l:'Maç',c:'#4cd39b'},{k:'sessions',l:'Oturum',c:'#c58cff'}]);
+    const cell=(v,s)=>v==null?'<td class="n muted">–</td>':`<td class="n" style="background:rgba(231,194,106,${(s?v/s:0)*.6})">${pct(v,s)}</td>`;
+    $('#cohorts').innerHTML=d.cohorts.length?`<table><tr><th>Gün</th><th class="n">Kurulum</th><th class="n">D1</th><th class="n">D3</th><th class="n">D7</th><th class="n">D14</th><th class="n">D30</th></tr>${
+      d.cohorts.map(c=>`<tr><td>${c.day}</td><td class="n">${fmt(c.size)}</td>${cell(c.d1,c.size)}${cell(c.d3,c.size)}${cell(c.d7,c.size)}${cell(c.d14,c.size)}${cell(c.d30,c.size)}</tr>`).join('')}</table>`:'<span class="muted">Veri yok</span>';
+    const f0=(d.funnel[0]||{}).n||0;
+    $('#funnel').innerHTML=`<table>${d.funnel.map(s=>`<tr><td>${FUN[s.k]||s.k}</td><td><div class="bar" style="width:${f0?Math.max(2,100*s.n/f0):2}%"></div></td><td class="n">${fmt(s.n)}</td><td class="n muted">${pct(s.n,f0)}</td></tr>`).join('')}</table>`;
+    $('#modes').innerHTML=d.modes.length?`<table><tr><th>Mod</th><th class="n">Maç</th><th class="n">Kazanma</th><th class="n">Ort. süre</th><th class="n">Ort. puan</th></tr>${
+      d.modes.map(m=>`<tr><td>${MODES[m.m]||esc(m.m)}</td><td class="n">${fmt(m.n)}</td><td class="n">%${m.win}</td><td class="n">${m.dur!=null?Math.round(m.dur/60)+' dk':'–'}</td><td class="n">${fmt(m.pts)}</td></tr>`).join('')}</table>`:'<span class="muted">Veri yok</span>';
+    $('#diff').innerHTML=d.difficulty.length?`<table>${d.difficulty.map(x=>`<tr><td>${DIFF[x.df]||x.df}</td><td class="n">${fmt(x.n)} maç</td><td class="n">%${x.win} kazanma</td></tr>`).join('')}</table>`:'<span class="muted">Veri yok</span>';
+    $('#repCc').innerHTML=bars(d.countries,'cc','n',cc=>flag(cc)+' '+esc(cc));
+    $('#langs').innerHTML=bars(d.languages,'l','n',l=>esc(String(l).toUpperCase()));
+    $('#vers').innerHTML=bars(d.versions,'v','n');
+    $('#repPf').innerHTML=`<p>Toplam: ${pfList(pf.total)}</p><p>Dönemde kurulum: ${pfList(pf.installs)}</p><p>Dönemde aktif: ${pfList(pf.active)}</p>`;
+    $('#ach').innerHTML=bars(d.achievements,'a','n',a=>a+' başarı');
+  }catch(e){if(String(e.message).includes('bad_key'))return logout('Panel şifresi hatalı');$('#repKpi').innerHTML=`<div class="err">Bağlanılamadı: ${esc(e.message)}</div>`}
+}
+
+// ---------- Gelir ----------
+async function loadRev(){
+  try{
+    const d=await rpc('analytics_revenue',{p_key:KEY});
+    $('#revKpi').innerHTML=kpi('Bugün',usd(d.today),`${fmt(d.today_n)} satın alma`)+kpi('Dün',usd(d.y),'')+kpi('Son 7 gün',usd(d.d7),'')+
+      kpi('Son 30 gün',usd(d.d30),'')+kpi('Toplam',usd(d.total),`${fmt(d.total_n)} satın alma · ${fmt(d.buyers)} alıcı`)+kpi('İade',fmt(d.refunds),'');
+    $('#byProd').innerHTML=d.by_product.length?`<table><tr><th>Ürün</th><th class="n">Adet</th><th class="n">Tutar</th></tr>${d.by_product.map(p=>`<tr><td>${esc(PROD(p.p))}</td><td class="n">${fmt(p.n)}</td><td class="n">${usd(p.usd)}</td></tr>`).join('')}</table>`:'<span class="muted">Henüz satış yok</span>';
+    $('#recent').innerHTML=d.recent.length?`<table>${d.recent.map(r=>`<tr><td>${dt(r.at)}</td><td>${flag(r.cc)} ${esc(r.nm||'Misafir')}</td><td>${esc(PROD(r.p))}${r.refund?' <span class="down">iade</span>':''}</td><td class="n">${usd(r.usd)}</td><td class="muted">${r.store==='APP_STORE'?'iOS':r.store==='PLAY_STORE'?'Android':esc(r.store||'')}</td></tr>`).join('')}</table>`:'<span class="muted">Henüz satış yok</span>';
+  }catch(e){if(String(e.message).includes('bad_key'))return logout('Panel şifresi hatalı');$('#revKpi').innerHTML=`<div class="err">Bağlanılamadı: ${esc(e.message)}</div>`}
+}
+
+// ---------- Admin ----------
+async function adm(fn,b,out){
+  const el=out?$(out):null;
+  try{const r=await rpc(fn,Object.assign({p_key:AKEY},b||{}));
+    if(r&&r.ok===false){if(r.err==='bad_key'||r.err==='locked'){admLogout(r.err==='locked'?'Çok fazla hatalı deneme, 10 dk bekleyin':'Admin şifresi hatalı')}
+      if(el){el.className='msg err';el.textContent=r.err}return null}
+    if(el&&r&&r.msg){el.className='msg ok';el.textContent=r.msg}return r}
+  catch(e){if(el){el.className='msg err';el.textContent=e.message}return null}
+}
+async function admLoad(){
+  const [b,n,h,c]=await Promise.all([adm('adm_bans'),adm('adm_names'),adm('adm_history',{p_limit:300}),adm('adm_countries')]);
+  if(b)$('#bans').innerHTML=b.rows.length?`<table>${b.rows.map(r=>`<tr><td><b>${esc(r.name)}</b> <span class="tag">${esc(r.code||'')}</span></td><td>${esc(r.reason)}</td><td class="muted">${dt(r.at)}</td><td><button class="btn sm" data-unban="${r.user_id}">Banı kaldır</button></td></tr>`).join('')}</table>`:'<span class="muted">Banlı oyuncu yok</span>';
+  if(n)$('#names').innerHTML=n.rows.length?n.rows.map(r=>`<span class="tag" style="margin:2px">${esc(r.label)}${r.exact?' (tam)':''} <a href="#" data-delname="${esc(r.word)}" style="color:var(--red)">✕</a></span>`).join(' '):'<span class="muted">Liste boş</span>';
+  if(h)$('#hist').innerHTML=h.rows.length?`<table>${h.rows.map(r=>`<tr><td class="muted">${dt(r.at)}</td><td><span class="tag">${esc(r.action)}</span></td><td>${esc(r.target||'')}</td><td>${esc(r.detail||'')}</td></tr>`).join('')}</table>`:'<span class="muted">Henüz işlem yok</span>';
+  if(c)$('#bCc').innerHTML=`<option value="*">Tüm ülkeler (${fmt(c.all)})</option>`+c.rows.map(r=>`<option value="${esc(r.cc)}">${flag(r.cc)} ${esc(r.cc)} (${fmt(r.n)})</option>`).join('');
+}
+async function admFind(){
+  const r=await adm('adm_find',{p_q:$('#q').value});if(!r)return;
+  $('#found').innerHTML=r.rows.length?`<table><tr><th>Oyuncu</th><th>Kod</th><th class="n">Puan</th><th class="n">Maç</th><th>Son görülme</th><th></th></tr>${r.rows.map(p=>
+    `<tr><td>${flag(p.cc)} <b>${esc(p.name)}</b>${p.banned?' <span class="down">BANLI</span>':''}</td><td><span class="tag">${esc(p.code)}</span></td><td class="n">${fmt(p.points)}</td><td class="n">${fmt(p.matches)}</td><td class="muted">${p.last_seen?dt(p.last_seen):'–'}</td>
+     <td><button class="btn sm" data-pick="${esc(p.code)}">Seç</button></td></tr>`).join('')}</table>`:'<span class="muted">Bulunamadı</span>';
+}
+
+// ---------- Oturum ----------
+function show(tab){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+  ['live','rep','rev','adm'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==tab));
+  clearInterval(liveTimer);
+  if(tab==='live'){loadLive();liveTimer=setInterval(loadLive,20000)}
+  if(tab==='rep')loadRep();
+  if(tab==='rev')loadRev();
+  if(tab==='adm'&&AKEY)admLoad();
+  try{localStorage.setItem('skcpanel.tab',tab)}catch(e){}}
+async function login(k){
+  try{await rpc('analytics_opens',{p_key:k});KEY=k;try{localStorage.setItem('skcpanel.key',k)}catch(e){}
+    $('#login').classList.add('hidden');$('#tabs').classList.remove('hidden');$('#logout').classList.remove('hidden');
+    let t='live';try{t=localStorage.getItem('skcpanel.tab')||'live'}catch(e){}show(t)}
+  catch(e){$('#loginMsg').textContent=String(e.message).includes('bad_key')?'Şifre hatalı':'Bağlanılamadı: '+e.message}
+}
+function logout(m){KEY='';AKEY='';clearInterval(liveTimer);try{localStorage.removeItem('skcpanel.key');sessionStorage.removeItem('skcpanel.akey')}catch(e){}
+  ['live','rep','rev','adm'].forEach(s=>$('#'+s).classList.add('hidden'));$('#tabs').classList.add('hidden');$('#logout').classList.add('hidden');
+  $('#login').classList.remove('hidden');$('#loginMsg').textContent=m||'';$('#stamp').textContent=''}
+async function admLogin(k){const r=await rpc('adm_check',{p_key:k}).catch(e=>({ok:false,err:e.message}));
+  if(r.ok){AKEY=k;try{sessionStorage.setItem('skcpanel.akey',k)}catch(e){}$('#admLogin').classList.add('hidden');$('#admBody').classList.remove('hidden');admLoad()}
+  else $('#akMsg').textContent=r.err==='locked'?'Çok fazla hatalı deneme, 10 dk bekleyin':'Admin şifresi hatalı'}
+function admLogout(m){AKEY='';try{sessionStorage.removeItem('skcpanel.akey')}catch(e){}$('#admBody').classList.add('hidden');$('#admLogin').classList.remove('hidden');$('#akMsg').textContent=m||''}
+
+document.addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.dataset.tab)show(t.dataset.tab);
+  if(t.dataset.days){setDays(+t.dataset.days);loadRep()}
+  if(t.dataset.pick){['#gT','#mT','#banT'].forEach(s=>$(s).value=t.dataset.pick);window.scrollTo({top:$('#gT').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+  if(t.dataset.unban){if(confirm('Ban kaldırılsın mı?')){await adm('adm_unban',{p_uid:t.dataset.unban});admLoad()}}
+  if(t.dataset.delname){e.preventDefault();await adm('adm_name_del',{p_word:t.dataset.delname},'#nMsg');admLoad()}
+});
+$('#go').onclick=()=>login($('#pk').value);$('#pk').onkeydown=e=>{if(e.key==='Enter')login($('#pk').value)};
+$('#logout').onclick=()=>logout('');
+$('#repGo').onclick=loadRep;
+$('#akGo').onclick=()=>admLogin($('#ak').value);$('#ak').onkeydown=e=>{if(e.key==='Enter')admLogin($('#ak').value)};
+$('#qGo').onclick=admFind;$('#q').onkeydown=e=>{if(e.key==='Enter')admFind()};
+$('#gGo').onclick=async()=>{const n=+$('#gN').value;if(!confirm(`${$('#gT').value} oyuncusuna ${n} bilet gönderilsin mi?`))return;await adm('adm_gift',{p_target:$('#gT').value,p_tickets:n,p_note:$('#gNote').value},'#gMsg');admLoad()};
+$('#mGo').onclick=async()=>{const all=$('#mT').value.trim()==='*';if(all&&!confirm('Mesaj TÜM oyunculara gönderilsin mi?'))return;await adm('adm_message',{p_target:$('#mT').value,p_body:$('#mB').value,p_kind:$('#mK').value},'#mMsg');admLoad()};
+$('#bGo').onclick=async()=>{const k=$('#bK').value;if(!confirm(`${$('#bCc').selectedOptions[0]?.text||''} → ${k==='gift'?$('#bN').value+' bilet':'mesaj'} gönderilsin mi?`))return;
+  await adm('adm_bulk',{p_cc:$('#bCc').value,p_kind:k,p_body:$('#bB').value,p_tickets:+$('#bN').value},'#bMsg');admLoad()};
+$('#banGo').onclick=async()=>{if(!confirm(`${$('#banT').value} banlansın mı?`))return;await adm('adm_ban',{p_target:$('#banT').value,p_reason:$('#banR').value},'#banMsg');admLoad()};
+$('#nGo').onclick=async()=>{await adm('adm_name_add',{p_word:$('#nW').value,p_exact:$('#nE').checked},'#nMsg');admLoad()};
+
+setDays(30);
+try{const k=localStorage.getItem('skcpanel.key');if(k)login(k);const a=sessionStorage.getItem('skcpanel.akey');if(a)AKEY=a}catch(e){}
+if(AKEY){$('#admLogin').classList.add('hidden');$('#admBody').classList.remove('hidden')}
+</script>
+</body>
+</html>

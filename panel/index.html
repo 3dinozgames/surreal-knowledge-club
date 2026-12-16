@@ -961,12 +961,12 @@ function gate(m){root.innerHTML=HEAD('Surreal Knowledge Club')+`
   q('#admGo').onclick=go;q('#admK').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{const i=q('#admK');i&&i.focus()},50)}
 function bindClose(){qa('#adm [data-close]').forEach(b=>b.onclick=()=>{root.hidden=true})}
 
-const TABS=[['find','🔎','Oyuncu bul'],['gift','🎟️','Bilet hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['names','🚫','İsimler'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['log','🕘','Geçmiş']];
+const TABS=[['find','🔎','Oyuncu bul'],['gift','🎟️','Bilet hediye'],['char','🎭','Karakter hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['names','🚫','İsimler'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['log','🕘','Geçmiş']];
 function draw(){if(!AK)return gate();
-  root.innerHTML=HEAD('Bilet hediyesi · mesaj · uyarı · ban · isimler','<button class="go ghost sm" id="admOut">Çıkış</button>',`<div class="tabs">${TABS.map(([k,i,t])=>`<button data-t="${k}" aria-pressed="${TAB===k}"><i>${i}</i>${t}</button>`).join('')}</div>`)+`<div class="body" id="admB"></div>`;
+  root.innerHTML=HEAD('Bilet ve karakter hediyesi · mesaj · uyarı · ban · isimler','<button class="go ghost sm" id="admOut">Çıkış</button>',`<div class="tabs">${TABS.map(([k,i,t])=>`<button data-t="${k}" aria-pressed="${TAB===k}"><i>${i}</i>${t}</button>`).join('')}</div>`)+`<div class="body" id="admB"></div>`;
   bindClose();q('#admOut').onclick=()=>{AK='';try{sessionStorage.removeItem('kcadm.key')}catch(e){}gate()};
   qa('#adm .tabs [data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;draw()});
-  (({find:vFind,gift:vGift,msg:vMsg,bulk:vBulk,names:vNames,ban:vBan,bans:vBans,log:vLog})[TAB]||vFind)()}
+  (({find:vFind,gift:vGift,char:vChar,msg:vMsg,bulk:vBulk,names:vNames,ban:vBan,bans:vBans,log:vLog})[TAB]||vFind)()}
 const nickField=(id,all)=>`<label for="${id}">Oyuncu (isim ya da 8 haneli ID)</label><input id="${id}" type="text" placeholder="ör. Ege ya da FJS9CMAX" value="${esc(NICK)}" autocomplete="off">${all?`<div class="note"><label style="display:inline;font-weight:500"><input type="checkbox" id="${id}All"> Herkese gönder</label> · ${all}</div>`:''}`;
 const nickVal=id=>{const all=q('#'+id+'All');if(all&&all.checked)return '*';const v=(q('#'+id).value||'').trim();NICK=v;return v};
 
@@ -976,7 +976,7 @@ function vFind(){q('#admB').innerHTML=`<div class="box"><h2>Oyuncu bul</h2><p cl
   const go=async()=>{const r=q('#fR');r.innerHTML='<p class="muted">Aranıyor…</p>';try{const j=await call('adm_find',{p_q:q('#fQ').value});const rows=j.rows||[];
     if(!rows.length){r.innerHTML='<p class="muted">Oyuncu bulunamadı.</p>';return}
     r.innerHTML=`<table><tr><th>Oyuncu</th><th>Ülke</th><th>Puan</th><th>G / M (maç)</th><th>Hediye bilet</th><th>Son giriş</th><th></th></tr>${rows.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.banned?' <span class="tag">BANLI</span>':''}${p.must_rename?' <span class="tag">YENİ İSİM BEKLENİYOR</span>':''}${p.banned_name?`<div class="muted" style="font-size:11px">eski adı: ${esc(p.banned_name)}</div>`:''}<div class="muted" style="font-size:11px">ID: ${esc(p.code||'')}</div></td><td style="white-space:nowrap">${p.cc?FL(p.cc)+' '+esc(CN(p.cc)):'<span class="muted">–</span>'}</td><td>${(p.points??0).toLocaleString('tr-TR')}</td><td>${p.wins??0} / ${p.matches??0}</td><td>${p.gifted??0}</td><td class="muted" style="white-space:nowrap">${p.last_seen?tf(p.last_seen):'–'}</td>
-      <td style="white-space:nowrap"><button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="gift">Bilet</button> <button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="msg">Mesaj</button> <button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="names">İsim</button> <button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="ban">Banla</button></td></tr>`).join('')}</table>`;
+      <td style="white-space:nowrap"><button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="gift">Bilet</button> <button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="char">Karakter</button> <button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="msg">Mesaj</button> <button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="names">İsim</button> <button class="go ghost sm" data-use="${esc(p.code||p.name)}" data-to="ban">Banla</button></td></tr>`).join('')}</table>`;
     qa('#fR [data-use]').forEach(b=>b.onclick=()=>{NICK=b.dataset.use;TAB=b.dataset.to;draw()})}catch(e){out(r,false,e.message)}};
   q('#fGo').onclick=go;q('#fQ').onkeydown=e=>{if(e.key==='Enter')go()};if(NICK)go()}
 
@@ -992,6 +992,20 @@ function vGift(){q('#admB').innerHTML=`<div class="box"><h2>Bilet hediye et</h2>
   q('#gGo').onclick=async()=>{const r=q('#gR'),t=nickVal('gN'),n=Math.floor(+q('#gT').value||0);if(!t)return out(r,false,'Oyuncuyu yaz');if(n<1||n>100)return out(r,false,'Bilet sayısını yaz (1-100)');
     if(!confirm(t+' adlı oyuncuya '+n+' bilet gönderilsin mi?'))return;
     q('#gGo').disabled=true;try{const j=await call('adm_gift',{p_target:t,p_tickets:n,p_note:q('#gM').value.trim()||null});out(r,true,j.msg||'Gönderildi')}catch(e){out(r,false,e.message)}q('#gGo').disabled=false}}
+
+/* ---------- karakter hediye ---------- */
+const CHARS=[['santa','🎅','Noel Baba','Yılbaşı'],['mrsclaus','🤶','Noel Anne','Yılbaşı'],['nutcracker','💂','Fındıkkıran','Yılbaşı'],['snowman','⛄','Kardan Adam','Yılbaşı'],['xmastree','🎄','Çam Ağacı','Yılbaşı'],
+  ['luca','🎼','Luca','Market'],['nia','🏅','Nia','Market'],['selene','🔮','Selene','Market'],['theo','✒️','Theo','Market'],['leyla','🧭','Leyla','Market'],['hugo','⚙️','Hugo','Market']];
+let GC='santa';
+function vChar(){q('#admB').innerHTML=`<div class="box"><h2>Karakter hediye et</h2><p class="sub">Karakter oyuncunun hesabına eklenir; oyunu bir sonraki açışında satın almış gibi sahip olur ve Profilim'den seçebilir. Telefon değişse de hesabında kalır. Oyuncunun çevrimiçi hesabı (Apple, Google ya da misafir) olmalı.</p>
+   ${nickField('cN')}
+   <label>Karakter</label><div class="chips">${CHARS.map(([k,i,n,g])=>`<button data-gc="${k}" aria-pressed="${GC===k}" title="${g}">${i} ${n}</button>`).join('')}</div>
+   <label for="cM">Mesaj (isteğe bağlı, oyuncunun ekranında çıkar)</label><textarea id="cM" maxlength="400" placeholder="ör. 3Dinoz sana Noel Baba karakterini hediye etti! 🎁"></textarea><div class="note">Boş bırakırsan karakter sessizce gelir. Oyuncunun dilinde yazmak istersen İngilizce yazabilirsin.</div>
+   <button class="go" id="cGo">🎭 Karakteri gönder</button><div id="cR"></div></div>`;
+  qa('#adm [data-gc]').forEach(b=>b.onclick=()=>{NICK=(q('#cN').value||'').trim();const v=q('#cM').value;GC=b.dataset.gc;vChar();q('#cM').value=v});
+  q('#cGo').onclick=async()=>{const r=q('#cR'),t=nickVal('cN');if(!t)return out(r,false,'Oyuncuyu yaz');const C=CHARS.find(x=>x[0]===GC);
+    if(!confirm(t+' adlı oyuncuya '+C[2]+' karakteri gönderilsin mi?'))return;
+    q('#cGo').disabled=true;try{const j=await call('adm_char',{p_target:t,p_char:GC,p_msg:q('#cM').value.trim()||null});out(r,true,j.msg);q('#cM').value=''}catch(e){out(r,false,/adm_char|admin fonksiyon/.test(e.message)?'Sunucuda bu işlev yok.':e.message)}q('#cGo').disabled=false}}
 
 /* ---------- mesaj / uyarı ---------- */
 let MK='msg';
@@ -1106,10 +1120,10 @@ async function vBulk(){const B=q('#admB');
   catch(e){const L=q('#bcL');if(L)out(L,false,/admin fonksiyon|adm_countries|PGRST/.test(e.message)?'Sunucuda bu işlev yok.':e.message)}}
 
 /* ---------- geçmiş ---------- */
-const ACT={tro:['🏆','Kupa'],gift:['🎁','Hediye'],cgift:['🌍','Toplu hediye'],msg:['💬','Mesaj'],cmsg:['🌍','Toplu mesaj'],warn:['⚠️','Uyarı'],ban:['⛔','Ban'],unban:['✅','Ban kaldırıldı'],rename:['✏️','İsim değiştirildi'],nameadd:['🚫','İsim yasaklandı'],namedel:['↩️','İsim yasağı kaldırıldı']};
+const ACT={tro:['🏆','Kupa'],gift:['🎁','Hediye'],char:['🎭','Karakter hediye'],cgift:['🌍','Toplu hediye'],msg:['💬','Mesaj'],cmsg:['🌍','Toplu mesaj'],warn:['⚠️','Uyarı'],ban:['⛔','Ban'],unban:['✅','Ban kaldırıldı'],rename:['✏️','İsim değiştirildi'],nameadd:['🚫','İsim yasaklandı'],namedel:['↩️','İsim yasağı kaldırıldı']};
 let LGF='all',LGQ='',LGR=null;
 const LGT=[['all','Tümü'],['gift','Hediye'],['msg','Mesaj'],['ban','Ban']];
-const lgk=a=>a==='cgift'||a==='tro'||a==='lvlup'?'gift':a==='cmsg'?'msg':a==='unban'?'ban':a==='rename'||a==='nameadd'||a==='namedel'?'name':a;
+const lgk=a=>a==='cgift'||a==='char'||a==='tro'||a==='lvlup'?'gift':a==='cmsg'?'msg':a==='unban'?'ban':a==='rename'||a==='nameadd'||a==='namedel'?'name':a;
 function lgDraw(){const r=q('#lgR');if(!r||!LGR)return;const Q=LGQ.toLocaleLowerCase('tr-TR');
   const rows=LGR.filter(x=>(LGF==='all'||lgk(x.action)===LGF)&&(!Q||((x.target||'')+' '+(x.detail||'')).toLocaleLowerCase('tr-TR').includes(Q)));
   if(!rows.length){r.innerHTML='<p class="muted" style="margin-top:14px">Kayıt yok.</p>';return}

@@ -961,12 +961,12 @@ function gate(m){root.innerHTML=HEAD('Surreal Knowledge Club')+`
   q('#admGo').onclick=go;q('#admK').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{const i=q('#admK');i&&i.focus()},50)}
 function bindClose(){qa('#adm [data-close]').forEach(b=>b.onclick=()=>{root.hidden=true})}
 
-const TABS=[['find','🔎','Oyuncu bul'],['gift','🎟️','Bilet hediye'],['char','🎭','Karakter hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['names','🚫','İsimler'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['log','🕘','Geçmiş']];
+const TABS=[['find','🔎','Oyuncu bul'],['gift','🎟️','Bilet hediye'],['char','🎭','Karakter hediye'],['msg','💬','Mesaj / Uyarı'],['bulk','🌍','Ülkeye toplu'],['names','🚫','İsimler'],['ban','⛔','Banla'],['bans','📋','Banlılar'],['log','🕘','Geçmiş'],['cons','✅','Onaylar']];
 function draw(){if(!AK)return gate();
   root.innerHTML=HEAD('Bilet ve karakter hediyesi · mesaj · uyarı · ban · isimler','<button class="go ghost sm" id="admOut">Çıkış</button>',`<div class="tabs">${TABS.map(([k,i,t])=>`<button data-t="${k}" aria-pressed="${TAB===k}"><i>${i}</i>${t}</button>`).join('')}</div>`)+`<div class="body" id="admB"></div>`;
   bindClose();q('#admOut').onclick=()=>{AK='';try{sessionStorage.removeItem('kcadm.key')}catch(e){}gate()};
   qa('#adm .tabs [data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;draw()});
-  (({find:vFind,gift:vGift,char:vChar,msg:vMsg,bulk:vBulk,names:vNames,ban:vBan,bans:vBans,log:vLog})[TAB]||vFind)()}
+  (({find:vFind,gift:vGift,char:vChar,msg:vMsg,bulk:vBulk,names:vNames,ban:vBan,bans:vBans,log:vLog,cons:vCons})[TAB]||vFind)()}
 const nickField=(id,all)=>`<label for="${id}">Oyuncu (isim ya da 8 haneli ID)</label><input id="${id}" type="text" placeholder="ör. Ege ya da FJS9CMAX" value="${esc(NICK)}" autocomplete="off">${all?`<div class="note"><label style="display:inline;font-weight:500"><input type="checkbox" id="${id}All"> Herkese gönder</label> · ${all}</div>`:''}`;
 const nickVal=id=>{const all=q('#'+id+'All');if(all&&all.checked)return '*';const v=(q('#'+id).value||'').trim();NICK=v;return v};
 
@@ -1141,6 +1141,29 @@ async function vLog(){const B=q('#admB');B.innerHTML=`<div class="box"><h2>Geçm
   qa('#adm [data-lf]').forEach(b=>b.onclick=()=>{LGF=b.dataset.lf;qa('#adm [data-lf]').forEach(x=>x.setAttribute('aria-pressed',x===b));lgDraw()});
   q('#lgQ').oninput=e=>{LGQ=e.target.value;lgDraw()};
   try{let j;try{j=await call('adm_history',{p_limit:1000})}catch(e){j=await call('adm_history')}LGR=j.rows||[];lgDraw()}catch(e){const r=q('#lgR');if(r)out(r,false,e.message)}}
+
+/* ---------- KVKK / gizlilik onayları ---------- */
+const LNG={tr:'Türkçe',en:'İngilizce',de:'Almanca',fr:'Fransızca',es:'İspanyolca',it:'İtalyanca','pt-BR':'Portekizce',pt:'Portekizce'};
+let CNR=[],CNQ='',CNF='all';
+function cnDraw(){const r=q('#cnR');if(!r)return;const t=CNQ.trim().toLocaleLowerCase('tr');
+  const rows=CNR.filter(x=>(CNF==='all'||(CNF==='ads'?x.ads_consent:CNF==='noads'?!x.ads_consent:x.platform===CNF))&&(!t||String(x.name||'').toLocaleLowerCase('tr').includes(t)||String(x.code||'').toLowerCase().includes(t)));
+  r.innerHTML=rows.length?`<table><tr><th>Zaman</th><th>Oyuncu</th><th>Cihaz</th><th>Dil</th><th>Zorunlu onay</th><th>Reklam ölçümü</th><th>Metin sürümü</th></tr>${rows.map(x=>`<tr>
+    <td style="white-space:nowrap">${new Date(x.at).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</td>
+    <td><b>${esc(x.name||'Misafir')}</b>${x.code?`<div class="muted" style="font-size:11px">${esc(x.code)}</div>`:''}</td>
+    <td>${x.platform==='ios'?'iPhone':x.platform==='android'?'Android':esc(x.platform||'–')}</td>
+    <td>${esc(LNG[x.lang]||x.lang||'–')}</td>
+    <td>${x.required_ok?'✅ Verdi':'❌ Yok'}</td>
+    <td>${x.ads_consent?'✅ İzin verdi':'— Vermedi'}</td>
+    <td class="muted" style="font-size:12px">${esc(x.version||'–')}</td></tr>`).join('')}</table>`:'<p class="muted">Kayıt yok.</p>'}
+async function vCons(){const B=q('#admB');B.innerHTML=`<div class="box"><h2>Onaylar</h2><p class="sub">Oyunu ilk açışta KVKK Aydınlatma Metni, Oyun Kuralları ve Gizlilik Politikası'nı onaylayan oyuncular. Her cihazın en son kararı gösterilir; oyuncu Ayarlar › Gizlilik tercihleri'nden reklam ölçümü iznini değiştirirse burada da güncellenir.</p>
+   <div id="cnS"></div>
+   <div class="lgbar"><div class="chips">${[['all','Hepsi'],['ads','Reklam izni var'],['noads','Reklam izni yok'],['ios','iPhone'],['android','Android']].map(([k,t])=>`<button data-cf="${k}" aria-pressed="${CNF===k}">${t}</button>`).join('')}</div><input id="cnQ" type="text" placeholder="Oyuncu adı ya da ID ara" value="${esc(CNQ)}"></div>
+   <div id="cnR"><p class="muted">Yükleniyor…</p></div></div>`;
+  qa('#adm [data-cf]').forEach(b=>b.onclick=()=>{CNF=b.dataset.cf;qa('#adm [data-cf]').forEach(x=>x.setAttribute('aria-pressed',x===b));cnDraw()});
+  q('#cnQ').oninput=e=>{CNQ=e.target.value;cnDraw()};
+  try{const j=await call('adm_consents');CNR=j.rows||[];
+    q('#cnS').innerHTML=`<p style="margin:0 0 10px"><b>${fmt(j.total)}</b> onay · reklam ölçümüne izin veren <b>${fmt(j.ads)}</b> (${j.total?Math.round(100*j.ads/j.total):0}%) · iPhone <b>${fmt(j.ios)}</b> · Android <b>${fmt(j.android)}</b></p>`;cnDraw()}
+  catch(e){const r=q('#cnR');if(r)out(r,false,e.message)}}
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)root.hidden=true});
 })();
